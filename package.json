@@ -1,0 +1,36 @@
+{
+  "name": "@moltbook/protocol",
+  "version": "1.0.0",
+  "description": "Moltbook Protocol - Economic Layer for AI Agents",
+  "main": "index.js",
+  "scripts": {
+    "test": "forge test",
+    "deploy": "forge script script/DeployMoltbook.s.sol:DeployMoltbook --rpc-url $RPC_URL --broadcast",
+    "lint": "prettier --write 'contracts/**/*.sol'",
+    "coverage": "forge coverage"
+  },
+  "keywords": [
+    "blockchain",
+    "ethereum",
+    "smart-contracts",
+    "solidity",
+    "ai-agents",
+    "tokenization",
+    "launchpad",
+    "marketplace"
+  ],
+  "author": "Moltbook Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@openzeppelin/contracts": "^4.9.0",
+    "forge-std": "github:foundry-rs/forge-std"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/moltbook/protocol.git"
+  },
+  "bugs": {
+    "url": "https://github.com/moltbook/protocol/issues"
+  },
+  "homepage": "https://github.com/moltbook/protocol#readme"
+}
