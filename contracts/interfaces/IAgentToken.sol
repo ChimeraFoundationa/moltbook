@@ -76,4 +76,10 @@ interface IAgentToken {
      * @param _identityRegistryContract Address of the already deployed Identity Registry contract
      */
     function setIdentityRegistryContract(address _identityRegistryContract) external;
+    
+    /**
+     * @notice Gets the address of the Identity Registry contract
+     * @return Address of the Identity Registry contract
+     */
+    function getIdentityRegistryContract() external view returns (address);
 }

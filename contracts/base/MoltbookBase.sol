@@ -2,7 +2,7 @@
 pragma solidity ^0.8.0;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 
 /**
@@ -10,7 +10,9 @@ import "@openzeppelin/contracts/utils/Context.sol";
  * @dev Base contract for all Moltbook modules
  * Provides common functionality and storage patterns with enhanced security
  */
-abstract contract MoltbookBase is Ownable, ReentrancyGuard {
+abstract contract MoltbookBase is Ownable {
+    constructor(address initialOwner) Ownable(initialOwner) {
+    }
     // Event emitted when the agent token module address is updated
     event AgentTokenModuleUpdated(address indexed previous, address indexed current);
     
@@ -91,5 +93,29 @@ abstract contract MoltbookBase is Ownable, ReentrancyGuard {
     function setAccessControlModule(address _accessControlModule) external onlyOwner {
         emit AccessControlModuleUpdated(accessControlModule, _accessControlModule);
         accessControlModule = _accessControlModule;
+    }
+    
+    /**
+     * @notice Gets the agent token module address
+     * @return Address of the agent token module
+     */
+    function getAgentTokenModule() external view virtual returns (address) {
+        return agentTokenModule;
+    }
+    
+    /**
+     * @notice Gets the revenue vault module address
+     * @return Address of the revenue vault module
+     */
+    function getRevenueVaultModule() external view virtual returns (address) {
+        return revenueVaultModule;
+    }
+    
+    /**
+     * @notice Gets the access control module address
+     * @return Address of the access control module
+     */
+    function getAccessControlModule() external view virtual returns (address) {
+        return accessControlModule;
     }
 }

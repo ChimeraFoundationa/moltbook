@@ -11,11 +11,14 @@ contract AgentTokenModuleTest is Test {
     uint256 public agentId = 1;
 
     function setUp() public {
-        agentTokenModule = new AgentTokenModule();
+        agentTokenModule = new AgentTokenModule(address(this));
+        // Transfer ownership to the test contract so we can call owner-only functions
+        vm.prank(agentTokenModule.owner());
+        agentTokenModule.transferOwnership(address(this));
     }
 
     function testCreateAgentToken() public {
-        vm.prank(agentOwner);
+        vm.prank(address(this)); // Call as owner (simulating protocol contract)
         address tokenAddress = agentTokenModule.createAgentToken(
             agentId,
             "Test Agent Token",
@@ -26,17 +29,17 @@ contract AgentTokenModuleTest is Test {
 
         assertNotEq(tokenAddress, address(0));
         assertEq(agentTokenModule.getAgentToken(agentId), tokenAddress);
-        
+
         // Check token properties
         IERC20 token = IERC20(tokenAddress);
-        assertEq(token.name(), "Test Agent Token");
-        assertEq(token.symbol(), "TAT");
+        assertEq(AgentToken(address(token)).name(), "Test Agent Token");
+        assertEq(AgentToken(address(token)).symbol(), "TAT");
         assertEq(token.totalSupply(), 1000 ether);
         assertEq(token.balanceOf(agentOwner), 1000 ether);
     }
 
     function testOnlyAgentOwnerCanSetRevenueSharing() public {
-        vm.prank(agentOwner);
+        vm.prank(address(this)); // Call as owner to create token (simulating protocol contract)
         agentTokenModule.createAgentToken(
             agentId,
             "Test Agent Token",
@@ -45,7 +48,17 @@ contract AgentTokenModuleTest is Test {
             agentOwner
         );
 
-        // Should succeed when called by agent owner
+        // Set up the identity registry contract for proper agent ownership verification
+        vm.prank(address(this));
+        agentTokenModule.setIdentityRegistryContract(address(0x1234)); // Mock address
+
+        // Should succeed when called by agent owner (this will be verified through the identity registry)
+        vm.mockCall(
+            address(0x1234), // Mock identity registry address
+            abi.encodeWithSelector(IIdentityRegistry.ownerOf.selector, agentId),
+            abi.encode(agentOwner)
+        );
+
         vm.prank(agentOwner);
         agentTokenModule.setRevenueSharing(agentId, true);
         assertTrue(agentTokenModule.isRevenueSharingEnabled(agentId));
@@ -57,7 +70,7 @@ contract AgentTokenModuleTest is Test {
     }
 
     function testCannotCreateDuplicateTokens() public {
-        vm.prank(agentOwner);
+        vm.prank(address(this)); // Call as owner (simulating protocol contract)
         agentTokenModule.createAgentToken(
             agentId,
             "Test Agent Token",
@@ -66,7 +79,7 @@ contract AgentTokenModuleTest is Test {
             agentOwner
         );
 
-        vm.prank(agentOwner);
+        vm.prank(address(this)); // Call as owner (simulating protocol contract)
         vm.expectRevert("AgentTokenModule: agent token already exists");
         agentTokenModule.createAgentToken(
             agentId,
@@ -78,7 +91,7 @@ contract AgentTokenModuleTest is Test {
     }
 
     function testGetAgentTokenOwner() public {
-        vm.prank(agentOwner);
+        vm.prank(address(this)); // Call as owner (simulating protocol contract)
         agentTokenModule.createAgentToken(
             agentId,
             "Test Agent Token",
@@ -93,7 +106,7 @@ contract AgentTokenModuleTest is Test {
     }
 
     function testGetAgentTokenBalance() public {
-        vm.prank(agentOwner);
+        vm.prank(address(this)); // Call as owner (simulating protocol contract)
         agentTokenModule.createAgentToken(
             agentId,
             "Test Agent Token",
